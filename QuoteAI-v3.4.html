@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#145e54">
+<title>QuoteAI</title>
+<style>
+:root{--ink:#17312e;--muted:#667874;--accent:#146b5d;--accent-dark:#104d44;--surface:#fff;--bg:#edf3f1;--border:#dce7e3;--danger:#a13737;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;min-height:44px}
+button{padding:10px 15px;border:1px solid transparent;border-radius:9px;background:var(--accent);color:white;cursor:pointer;font-weight:600;line-height:1.25}
+button:hover{background:var(--accent-dark)}
+button:disabled{opacity:.45;cursor:default}
+button.secondary{background:#fff;color:var(--accent-dark);border-color:var(--border)}
+button.secondary:hover{background:#eaf5f1}
+button.danger{background:#fff;color:var(--danger);border-color:#ead1d1}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #50b8a3;outline-offset:2px}
+input,textarea,select{width:100%;min-width:0;padding:10px 11px;border:1px solid #c9d8d3;border-radius:9px;background:white;color:var(--ink)}
+input[type=file]{font-size:14px}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-weight:600;margin:12px 0 5px}
+[hidden]{display:none!important}
+header{background:#123e37;color:white;padding:12px 18px}
+.top{max-width:1150px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;font-size:23px;font-weight:800;letter-spacing:-.5px}
+.mark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#b8ecce;color:#123e37;font-size:25px;line-height:1}
+.tools,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools button{background:#ffffff15;color:white;border-color:#ffffff30}
+.tools select{width:auto;background:white;color:#123e37}
+#notice{max-width:1150px;margin:8px auto 0;background:#ffedc7;color:#6d4307;border-radius:8px;padding:8px 12px}
+#notice:empty{display:none}
+main{max-width:1150px;margin:auto;padding:20px 18px 55px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:#dce9e5;border-radius:12px;padding:5px}
+nav button{background:transparent;color:#37514c;border:0;font-size:14px}
+nav button:hover{background:#eaf5f1;color:var(--accent-dark)}
+nav button.active{background:white;color:var(--accent-dark);box-shadow:0 2px 4px #163b3220}
+.context{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:14px 0;color:var(--muted);font-size:14px}
+#saveState{font-size:13px;color:var(--accent-dark)}
+#saveState.error{color:var(--danger)}
+section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:0 4px 18px #163b3208}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:27px;line-height:1.3}h2{font-size:21px}h3{font-size:17px}
+.subhead{margin-top:24px;border-top:1px solid var(--border);padding-top:20px}
+.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 16px}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+th{color:#45635d;font-weight:700;background:#f0f6f3}
+#items{min-width:870px}
+#items th:nth-child(2){min-width:160px}
+#items th:nth-child(3){min-width:120px}
+#items td:nth-child(4),#items td:nth-child(6){width:90px}
+#items td:nth-child(7){white-space:nowrap}
+.voice{display:flex;gap:5px;align-items:center}
+.voice input,.voice textarea{flex:1;min-width:0}
+.voice button{flex:none;padding:9px;min-width:44px}
+.voice button[data-listening="true"]{background:#a13737;color:white}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #e7eeeb}
+.line span{overflow-wrap:anywhere}
+.line strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.total{font-size:20px;font-weight:bold;color:var(--accent-dark);border-bottom:0}
+.negative{color:var(--danger)}
+.summary{padding:16px 20px;background:#f2f8f5;border:1px solid #dcebe5;border-radius:12px;margin:18px 0}
+.doc{border:1px solid var(--border);border-radius:10px;padding:24px;margin:20px 0;overflow-wrap:anywhere;background:#fff}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:2px solid var(--accent);padding-bottom:12px;margin-bottom:18px}
+.doc-head h2{color:var(--accent-dark);margin-bottom:4px}
+.doc img,#preview{max-width:160px;max-height:90px;object-fit:contain}
+.logo-area{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+.logo-area input{flex:1;min-width:180px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px 14px;margin:0 0 14px;font-size:14px;color:#4b605a}
+.doc .description{white-space:pre-wrap}
+.doc .amounts{max-width:480px;margin-inline-start:auto;margin-top:18px}
+.doc .warning{border:1px solid #e0c1aa;background:#fff6e7;padding:9px;border-radius:6px;font-size:13px}
+.status{display:inline-block;padding:3px 8px;border-radius:12px;background:#e9eeec;color:#374842;white-space:nowrap;font-size:13px}
+.status.approved,.status.settled{background:#d5f1dd;color:#165531}
+.status.pending{background:#fff0cd;color:#785000}
+.status.rejected,.status.expired{background:#fce4df;color:#922d24}
+#items td:before{display:none}
+#archiveTable{min-width:640px}
+footer{margin-top:14px;color:var(--muted);font-size:13px}
+#print{display:none}
+@media(max-width:700px){
+ main{padding:12px 10px 35px}header{padding:10px}section{padding:15px}
+ nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button:last-child{grid-column:1/-1}
+ .tools button{padding:9px 10px;font-size:13px}
+ h1{font-size:24px}
+ .doc{padding:12px}
+ #items{min-width:0}#items thead{display:none}#items,#items tbody,#items tr,#items td{display:block;width:100%}
+ #items tbody{display:grid;gap:12px}
+ #items tr{border:1px solid var(--border);border-radius:12px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #items td{padding:0;border:0;min-width:0;white-space:normal!important}
+ #items td:nth-child(1),#items td:nth-child(2),#items td:nth-child(3){grid-column:1/-1;width:100%}
+ #items td:nth-child(4),#items td:nth-child(6){width:auto}
+ #items td:before{display:block;content:attr(data-label);font-size:12px;color:var(--muted);font-weight:600;margin-bottom:3px}
+ #items td:last-child button{width:100%}
+ .doc table{min-width:430px}.doc-head{flex-wrap:wrap}
+ .summary{padding:12px}
+}
+@media(max-width:350px){#items tr{grid-template-columns:1fr}#items td{grid-column:1/-1}.line strong{white-space:normal}}
+@page{size:A4;margin:15mm}
+@media print{
+ body{background:white;color:#111;font-size:12px}
+ header,main{display:none!important}#print{display:block!important}
+ #print .doc{padding:0;border:0;margin:0}
+ #print .scroll{overflow:visible}
+ #print table{min-width:0;width:100%;font-size:11px}
+ #print th,#print td{padding:5px;white-space:normal}
+ #print .doc-head,#print .amounts,tr{break-inside:avoid}
+ #print thead{display:table-header-group}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">Q</span> QuoteAI</div>
+  <div class="tools">
+   <button type="button" id="back" onclick="step(-1)"></button>
+   <button type="button" id="next" onclick="step(1)"></button>
+   <button type="button" onclick="go('home')" data-t="home"></button>
+   <select id="lang" aria-label="Language"><option value="he">עברית</option><option value="ar">العربية</option><option value="en">English</option></select>
+  </div>
+ </div>
+ <div id="notice" role="status"></div>
+</header>
+<main>
+ <nav id="nav" aria-label="QuoteAI"></nav>
+ <div class="context"><span id="identity"></span><span id="saveState" role="status"></span><button id="commit" onclick="commitDraft()" data-t="commitDraft" hidden></button></div>
+ <section id="home">
+  <div class="heading"><h1 data-t="home"></h1><div class="actions"><button onclick="newQuote()" data-t="new"></button><button class="secondary" onclick="go('list')" data-t="list"></button></div></div>
+  <h2 data-t="businessDetails"></h2>
+  <div class="grid">
+   <div><label for="business" data-t="business"></label><input id="business" autocomplete="organization"></div>
+   <div><label for="phone" data-t="phone"></label><input id="phone" type="tel"></div>
+  </div>
+  <label for="logo" data-t="logo"></label>
+  <div class="logo-area"><input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><img id="preview" hidden alt="Logo"><button class="secondary" onclick="clearLogo()" data-t="removeLogo"></button></div>
+  <h2 class="subhead" data-t="customerDetails"></h2>
+  <div class="grid">
+   <div><label for="customer" data-t="customer"></label><input id="customer"></div>
+   <div><label for="customerPhone" data-t="customerPhone"></label><input id="customerPhone" type="tel"></div>
+  </div>
+  <label for="project" data-t="project"></label>
+  <div class="voice"><textarea id="project"></textarea><button class="secondary" type="button" onclick="voice(this.previousElementSibling,this)" data-aria="voiceLabel" title="Voice">🎙</button></div>
+  <div class="actions" style="margin-top:20px"><button onclick="go('costs')" data-t="continue"></button></div>
+ </section>
+ <section id="costs" hidden>
+  <h1 data-t="costs"></h1><p class="muted" data-t="costNote"></p>
+  <div class="scroll"><table id="items"><thead><tr>
+   <th data-t="category"></th><th data-t="materialName"></th><th data-t="size"></th><th data-t="quantity"></th><th data-t="unit"></th><th data-t="unitPrice"></th><th data-t="lineCost"></th><th data-t="delete"></th>
+  </tr></thead><tbody id="rows"></tbody></table></div>
+  <button style="margin-top:16px" class="secondary" onclick="addRow()" data-t="add"></button>
+  <button class="secondary" id="batchMic" onclick="batchVoice(this)" data-t="batchMic"></button><h2 class="subhead" data-t="profitCalculation"></h2>
+  <div class="grid">
+   <div><label for="expenses" data-t="expenses"></label><input id="expenses" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal"></div>
+   <div><label for="profitType" data-t="profitType"></label><select id="profitType"><option value="fixed" data-t="fixed"></option><option value="percent" data-t="markup"></option></select></div>
+   <div><label for="profit" data-t="profit"></label><input id="profit" type="number" min="0" max="1000000000" step="any" inputmode="decimal"></div>
+  </div>
+  <div id="summary" class="summary"></div>
+  <div class="actions"><button class="secondary" onclick="printDoc('internal')" data-t="printInternal"></button><button class="secondary" onclick="supplierPDF()" data-t="supplierPDF"></button><button onclick="go('quote')" data-t="createQuote"></button></div>
+ </section>
+ <section id="quote" hidden>
+  <h1 data-t="quote"></h1>
+  <div class="grid">
+   <div><label for="discountType" data-t="discount"></label><select id="discountType"><option value="fixed" data-t="fixed"></option><option value="percent" data-t="percent"></option></select></div>
+   <div><label for="discount" data-t="discountValue"></label><input id="discount" type="number" min="0" max="1000000000" step="any" inputmode="decimal"></div>
+   <div><label for="vatMode" data-t="vat"></label><select id="vatMode"><option value="yes" data-t="withVat"></option><option value="no" data-t="withoutVat"></option></select></div>
+   <div><label for="tax" data-t="vatRate"></label><input id="tax" type="number" min="0" max="100" step="any" inputmode="decimal"></div>
+   <div><label for="validDays" data-t="validity"></label><select id="validDays"><option value="7">7</option><option value="14">14</option><option value="30">30</option><option value="custom" data-t="custom"></option></select></div>
+   <div><label for="expiry" data-t="expiry"></label><input id="expiry" type="date"></div>
+   <div><label for="status" data-t="status"></label><select id="status"></select></div>
+  </div>
+  <label for="terms" data-t="terms"></label><textarea id="terms"></textarea>
+  <article class="doc" id="quoteDoc"></article>
+  <div class="actions"><button class="secondary" onclick="go('costs')" data-t="edit"></button><button onclick="printDoc('quote')" data-t="pdf"></button><button class="secondary" onclick="whatsapp()" data-t="whatsapp"></button><button class="secondary" onclick="go('invoice')" data-t="invoice"></button></div>
+  <p class="muted" style="margin-top:12px" data-t="whatsappNote"></p>
+ </section>
+ <section id="invoice" hidden>
+  <h1 data-t="invoice"></h1><p class="muted" data-t="disclaimer"></p>
+  <label for="paid" data-t="paid"></label><input id="paid" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal"><p class="muted" data-t="paymentNote" style="margin-top:8px"></p>
+  <article class="doc" id="invoiceDoc"></article>
+  <div class="actions"><button class="secondary" onclick="go('quote')" data-t="edit"></button><button onclick="printDoc('invoice')" data-t="pdf"></button></div>
+ </section>
+ <section id="list" hidden>
+  <div class="heading"><h1 data-t="list"></h1><button onclick="newQuote()" data-t="new"></button></div>
+  <button class="secondary" id="resetSequence" onclick="resetSequence()" data-t="resetSequence"></button>
+  <div class="grid">
+   <div><label for="search" data-t="search"></label><input id="search" type="search"></div>
+   <div><label for="statusFilter" data-t="status"></label><select id="statusFilter"></select></div>
+  </div>
+  <div class="scroll" style="margin-top:16px"><table id="archiveTable"><thead><tr><th data-t="number"></th><th data-t="date"></th><th data-t="customer"></th><th data-t="total"></th><th data-t="status"></th><th data-t="edit"></th></tr></thead><tbody id="archive"></tbody></table></div>
+  <div class="subhead"><h2 data-t="dataManagement"></h2><p class="muted" data-t="localNote"></p><button class="secondary" onclick="backup()" data-t="backup"></button><p id="backupInfo" class="muted"></p><label for="restore" data-t="restore"></label><input id="restore" type="file" accept="application/json,.json"></div>
+ </section>
+ <section id="emptyEditor" hidden>
+  <h1 id="emptyTitle"></h1>
+  <p data-t="emptyEditorMessage"></p>
+  <div class="actions"><button type="button" onclick="newQuote()" data-t="new"></button><button type="button" class="secondary" onclick="go('list')" data-t="list"></button></div>
+ </section>
+ <footer>QuoteAI · 3.4</footer>
+</main>
+<div id="print"></div>
+<script>
+"use strict";
+// Translation keys: Hebrew, Arabic, English.
+const D={
+ 
+home:['דף הבית','الرئيسية','Home'],
+ costs:['חישוב עלויות','حساب التكاليف','Costs'],
+ quote:['הצעת מחיר','عرض السعر','Quotation'],
+ invoice:['חשבון סופי','الحساب النهائي','Final account'],
+ list:['ניהול הצעות','إدارة العروض','Manage quotes'],
+ new:['הצעה חדשה','عرض جديد','New quote'],
+ back:['חזרה','رجوع','Back'],
+ next:['קדימה','تقدم','Forward'],
+ businessDetails:['פרטי העסק','معلومات المصلحة','Business details'],
+ business:['שם העסק','اسم المصلحة','Business name'],
+ phone:['טלפון העסק','هاتف المصلحة','Business phone'],
+ logo:['לוגו','الشعار','Logo'],
+ removeLogo:['הסרת לוגו','حذف الشعار','Remove logo'],
+ customerDetails:['פרטי הלקוח','معلومات الزبون','Customer details'],
+ customer:['שם הלקוח','اسم الزبون','Customer'],
+ customerPhone:['טלפון הלקוח','هاتف الزبون','Customer phone'],
+ project:['תיאור העבודה','وصف العمل','Project description'],
+ mic:['🎙','🎙','🎙'],
+ continue:['המשך','متابعة','Continue'],
+ costNote:['מידע פנימי בלבד. הזן עלויות לאחר קיזוז מע״מ תשומות אם אתה זכאי לכך.','معلومات داخلية فقط. أدخل التكاليف بعد خصم ضريبة المدخلات إن كنت مؤهلاً.','Internal only. Enter costs net of recoverable input VAT, if eligible.'],
+ category:['סוג עבודה','نوع العمل','Category'],
+ material:['חומר ומידה','المادة والمقاس','Material and size'],
+ quantity:['כמות','الكمية','Quantity'],
+ unitPrice:['עלות ליחידה ₪','تكلفة الوحدة ₪','Unit cost ₪'],
+ delete:['מחיקה','حذف','Delete'],
+ add:['+ הוספת חומר','+ إضافة مادة','+ Add material'],
+ profitCalculation:['חישוב רווח ומחיר','حساب الربح والسعر','Profit calculation'],
+ expenses:['עבודה, הובלה והוצאות','العمال والنقل والمصاريف','Labor, transport and expenses'],
+ profitType:['שיטת חישוב הרווח','طريقة حساب الربح','Profit method'],
+ fixed:['סכום קבוע ₪','مبلغ ثابت ₪','Fixed amount ₪'],
+ percent:['אחוזים %','نسبة %','Percentage %'],
+ profit:['רווח מתוכנן','الربح المخطط','Planned profit'],
+ materialCost:['עלות חומרים','تكلفة المواد','Material cost'],
+ cost:['עלות כוללת','التكلفة الكاملة','Total cost'],
+ subtotal:['מחיר ללקוח לפני מע״מ','السعر قبل الضريبة','Price before VAT'],
+ netProfit:['רווח לאחר הנחה (לפני מס הכנסה)','الربح بعد الخصم (قبل ضريبة الدخل)','Profit after discount (before income tax)'],
+ printInternal:['הדפסת חישוב פנימי','طباعة الحساب الداخلي','Print internal'],
+ createQuote:['יצירת הצעת מחיר','إنشاء عرض السعر','Create quote'],
+ discount:['סוג הנחה','نوع الخصم','Discount type'],
+ discountValue:['ערך ההנחה','قيمة الخصم','Discount value'],
+ discountAmount:['הנחה','الخصم','Discount'],
+ vat:['מע״מ','ضريبة القيمة المضافة','VAT'],
+ withVat:['כולל חיוב מע״מ','مع ضريبة القيمة المضافة','Charge VAT'],
+ withoutVat:['ללא מע״מ','بدون ضريبة','No VAT'],
+ vatRate:['שיעור מע״מ %','نسبة الضريبة %','VAT rate %'],
+ validity:['תוקף בימים','الصلاحية بالأيام','Validity in days'],
+ custom:['מותאם אישית','مخصص','Custom'],
+ expiry:['בתוקף עד','صالح حتى','Valid until'],
+ status:['סטטוס','الحالة','Status'],
+ terms:['תנאי תשלום','شروط الدفع','Payment terms'],
+ edit:['עריכה','تعديل','Edit'],
+ pdf:['הדפסה / PDF','طباعة / PDF','Print / PDF'],
+ whatsapp:['שליחה בוואטסאפ','إرسال عبر واتساب','Send via WhatsApp'],
+ paid:['סכום ששולם','المبلغ المدفوع','Amount paid'],
+ remaining:['יתרה לתשלום','المبلغ المتبقي','Balance due'],
+ overpayment:['תשלום עודף','مبلغ زائد','Overpayment'],
+ total:['מחיר סופי','السعر النهائي','Final price'],
+ date:['תאריך','التاريخ','Date'],
+ number:['מספר הצעה','رقم العرض','Quote number'],
+ internal:['חישוב פנימי – סודי','حساب داخلي – سري','Confidential internal calculation'],
+ disclaimer:['חשבון סופי בלבד – אינו חשבונית מס או קבלה','حساب نهائي فقط – ليس فاتورة ضريبية أو إيصالاً','Final account only – not a tax invoice or receipt'],
+ draft:['טיוטה','مسودة','Draft'],
+ pending:['ממתינה לאישור','بانتظار الموافقة','Pending'],
+ approved:['אושרה','تمت الموافقة','Approved'],
+ rejected:['נדחתה','مرفوضة','Rejected'],
+ settled:['שולמה','مدفوعة','Paid'],
+ expired:['פג תוקף','منتهي الصلاحية','Expired'],
+ plumbing:['אינסטלציה','سباكة','Plumbing'],
+ electrical:['חשמל','كهرباء','Electrical'],
+ carpentry:['נגרות','نجارة','Carpentry'],
+ metal:['מסגרות','حدادة','Metalwork'],
+ painting:['צביעה','دهان','Painting'],
+ construction:['בנייה','بناء','Construction'],
+ other:['אחר','أخرى','Other'],
+ backup:['ייצוא גיבוי','تصدير نسخة احتياطية','Export backup'],
+ restore:['שחזור מגיבוי (מחליף נתונים קיימים)','استعادة نسخة (تستبدل البيانات)','Restore backup (replaces data)'],
+ storageError:['השמירה נכשלה. ייצא גיבוי לפני סגירה.','فشل الحفظ. صدّر نسخة قبل الإغلاق.','Save failed. Export a backup before closing.'],
+ voiceError:['הקלדה קולית אינה זמינה או שההרשאה נדחתה.','الإملاء الصوتي غير متاح أو تم رفض الإذن.','Voice input unavailable or permission denied.'],
+ listening:['מקשיב…','جارٍ الاستماع…','Listening…'],
+ phoneError:['הזן מספר טלפון תקין של הלקוח','أدخل رقم هاتف صحيح للزبون','Enter a valid customer phone'],
+ confirmRestore:['להחליף את כל ההצעות בגיבוי?','استبدال جميع العروض بالنسخة؟','Replace all quotes with backup?'],
+ badBackup:['קובץ גיבוי לא תקין','ملف النسخة غير صالح','Invalid backup'],
+ logoError:['בחר תמונה עד 1MB','اختر صورة حتى 1MB','Choose an image up to 1MB']};
+Object.assign(D,{
+ materialName:['שם החומר','اسم المادة','Material'],
+ size:['מידות / מפרט','المقاسات / المواصفات','Dimensions / spec'],
+ unit:['יחידה','الوحدة','Unit'],
+ piece:['יח׳','قطعة','pcs'],meter:['מטר','متر','m'],square:['מ״ר','متر مربع','m²'],liter:['ליטר','لتر','L'],kilo:['ק״ג','كغم','kg'],hour:['שעה','ساعة','h'],pack:['חבילה','عبوة','pack'],
+ lineCost:['עלות שורה','تكلفة البند','Line cost'],
+ markup:['אחוז מהעלות %','نسبة من التكلفة %','Markup on cost %'],
+ base:['מחיר לפני הנחה','السعر قبل الخصم','Before discount'],
+ costNote:['לשימוש פנימי בלבד. הזן את העלות האמיתית לעסק: ללא מע״מ שניתן לקזז, או כולל מע״מ שאינו ניתן לקיזוז.','للاستخدام الداخلي فقط. أدخل التكلفة الفعلية للمصلحة: دون الضريبة القابلة للخصم، أو مع الضريبة غير القابلة للخصم.','Internal only. Enter the actual business cost, excluding recoverable VAT or including non-recoverable VAT.'],
+ saved:['✓ נשמר במכשיר זה','✓ تم الحفظ على هذا الجهاز','✓ Saved on this device'],
+ unsaved:['לא נשמר – ייצא גיבוי','لم يتم الحفظ – صدّر نسخة','Not saved – export backup'],
+ storageError:['השמירה נכשלה. אל תסגור לפני ייצוא גיבוי.','فشل الحفظ. لا تغلق قبل تصدير نسخة.','Save failed. Export a backup before closing.'],
+ localNote:['המידע נשמר בדפדפן הזה בלבד. גיבוי מאפשר להעביר אותו למכשיר אחר או לשחזר לאחר מחיקה.','تُحفظ البيانات في هذا المتصفح فقط. تسمح النسخة الاحتياطية بنقلها إلى جهاز آخر أو استعادتها بعد الحذف.','Data is stored only in this browser. Backups let you transfer or restore it.'],
+ dataManagement:['גיבוי ושחזור','النسخ الاحتياطي والاستعادة','Backup and restore'],
+ search:['חיפוש לפי לקוח, עבודה או מספר','بحث حسب الزبون أو العمل أو الرقم','Search customer, work or number'],
+ all:['כל הסטטוסים','جميع الحالات','All statuses'],
+ emptyEditorMessage:['אין הצעה פתוחה. כדי להתחיל, לחץ על הצעה חדשה או פתח הצעה קיימת מניהול ההצעות.','لا يوجد عرض مفتوح. ابدأ بعرض جديد أو افتح عرضاً من إدارة العروض.','No active quote. Create a new quote or open an existing one from Manage quotes.'],
+ emptyArchive:['אין הצעות שמורות','لا توجد عروض محفوظة','No saved quotes'],
+ noResults:['אין הצעות מתאימות','لا توجد عروض مطابقة','No matching quotes'],
+ voiceLabel:['הקלדה קולית','إملاء صوتي','Voice dictation'],
+ voiceError:['הקלדה קולית אינה זמינה, או שנדרשת הרשאת מיקרופון וחיבור לאינטרנט.','الإملاء الصوتي غير متاح أو يحتاج إذن الميكروفون والاتصال بالإنترنت.','Voice dictation unavailable or needs microphone permission and an internet connection.'],
+ whatsappNote:['WhatsApp ייפתח עם ההודעה מוכנה. ניתן לצרף את קובץ ה־PDF ידנית.','سيفتح واتساب مع رسالة جاهزة. يمكن إرفاق ملف PDF يدوياً.','WhatsApp opens with a prepared message. Attach the PDF manually.'],
+ logoError:['בחר תמונת PNG, JPG, WebP או GIF תקינה עד 5MB.','اختر صورة PNG أو JPG أو WebP أو GIF سليمة حتى 5 ميغابايت.','Choose a valid PNG, JPG, WebP or GIF up to 5 MB.'],
+ restoreOK:['הגיבוי שוחזר','تمت استعادة النسخة','Backup restored'],
+ noVatLabel:['ללא חיוב מע״מ','دون احتساب الضريبة','No VAT charged'],
+ loss:['ההנחה גורמת להפסד','الخصم يؤدي إلى خسارة','Discount results in a loss'],
+ invalidQuote:['יש להשלים שם עסק, שם לקוח ותיאור עבודה או חומר לפני הפקת מסמך ללקוח.','أكمل اسم المصلحة والزبون ووصف العمل أو مادة قبل إصدار مستند للزبون.','Enter business, customer and a work description or material before exporting a customer document.'],
+ unnamedItem:['יש למלא שם לכל חומר או להסיר שורות ריקות בעלות.','أدخل اسماً لكل مادة أو احذف البنود الفارغة ذات التكلفة.','Name each chargeable material or remove blank charged rows.'],
+ confirmDelete:['למחוק את ההצעה לצמיתות?','حذف العرض نهائياً؟','Permanently delete this quote?'],
+ paymentMismatch:['סכום התשלום עדיין קטן מהסכום הסופי; הסטטוס אינו מסומן כשולם.','المبلغ المدفوع أقل من السعر النهائي؛ لم يُسجّل العرض كمدفوع.','Payment is below the final total; quote is not marked paid.'],
+ invalidExpiry:['בחר תאריך תוקף שאינו קודם לתאריך ההצעה.','اختر تاريخ صلاحية لا يسبق تاريخ العرض.','Choose a validity date on or after the quote date.'],
+ quoteReady:['הצעת מחיר','عرض سعر','Quotation'],
+ blankName:['חומר ללא שם','مادة دون اسم','Unnamed material'],
+ commitDraft:['שמור הצעה','حفظ العرض','Save quote'],
+ draftLocal:['טיוטה מקומית – טרם נשמרה ברשימה','مسودة محلية – لم تحفظ في القائمة','Local draft – not yet in archive'],
+ paymentNote:['סטטוס ״שולמה״ נקבע כאשר הסכום ששולם מכסה את המחיר הסופי.','تُحدد حالة «مدفوعة» عندما يغطي المبلغ المدفوع السعر النهائي.','Paid status is set when payment covers the final total.']
+});
+Object.assign(D,{resetSequence:['איפוס מספור הצעות בדיקה','إعادة ترقيم عروض الاختبار','Reset test quote numbering'],confirmResetSequence:['האם כל ההצעות שנמחקו היו הצעות בדיקה בלבד ולא נשלחו ללקוחות? המספור יתחיל מחדש מ-1.','هل كانت جميع العروض المحذوفة تجريبية ولم ترسل للعملاء؟ سيبدأ الترقيم من 1.','Were all deleted quotes tests and never sent to customers? Numbering will restart at 1.'],sequenceReset:['המספור אופס. ההצעה הבאה תהיה 1.','تمت إعادة الترقيم. العرض التالي رقم 1.','Numbering reset. Next quote will be 1.']});
+Object.assign(D,{batchMic:['🎙 הכתבת חומרים רציפה','🎙 إملاء المواد المستمر','🎙 Dictate materials'],supplierPDF:['בקשת מחיר מספק (PDF)','طلب عرض سعر من المورد (PDF)','Supplier RFQ (PDF)'],backupWhere:['קובץ גיבוי: בתיקיית ההורדות או במיקום שבחרת. בקשת הורדה אחרונה: ','ملف النسخة في التنزيلات أو المكان المختار. آخر طلب تنزيل: ','Backup file: Downloads or selected location. Last download request: '],pdfFail:['לא ניתן ליצור PDF. בדוק חיבור לאינטרנט.','تعذر إنشاء PDF. تحقق من الاتصال.','PDF creation failed. Check internet connection.']});
+const $=id=>document.getElementById(id);
+const langs=['he','ar','en'], pages=['home','costs','quote','invoice','list'];
+const cats=['plumbing','electrical','carpentry','metal','painting','construction','other'];
+const units=['piece','meter','square','liter','kilo','hour','pack','other'];
+const statuses=['draft','pending','approved','rejected','settled','expired'];
+const fields=['business','phone','customer','customerPhone','project','expenses','profitType','profit','discountType','discount','vatMode','tax','validDays','expiry','status','terms','paid'];
+const KEY='quoteai-workspace-v1', MAX=1000000000;
+let lang='he', db={seq:0,active:null,quotes:[]}, q, history=['home'], pos=0, recognition=null;
+let draft=null;
+let saveOK=true, currentNotice='', storageBlocked=false;
+const t=k=>D[k]?.[langs.indexOf(lang)]||k;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=(x,max=MAX)=>Number.isFinite(Number(x))?Math.min(max,Math.max(0,Number(x))):0;
+const round=x=>Math.round((x+Number.EPSILON)*100)/100;
+const money=x=>String(Number(x).toLocaleString(lang==='en'?'en-IL':lang==='ar'?'ar-IL':'he-IL',{minimumFractionDigits:2,maximumFractionDigits:2}))+' ₪';
+function today(d=new Date()){
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function validDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T12:00:00'))&&today(new Date(s+'T12:00:00'))===s}
+function expiry(date,days){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+Number(days));return today(d)}
+function notice(k){currentNotice=k;$('notice').textContent=k?t(k):''}
+function save(){
+ try{if(storageBlocked)throw Error('Existing data could not be read');localStorage.setItem(KEY,JSON.stringify({...db,draft,editingDraft:q===draft,lang,page:history[pos]}));saveOK=true;if(currentNotice==='storageError')notice('')}
+ catch(e){saveOK=false;notice('storageError')}
+ $('saveState').textContent=t(saveOK?(q===draft?'draftLocal':'saved'):'unsaved');$('saveState').classList.toggle('error',!saveOK);
+}
+function emptyItem(){return {category:'other',name:'',size:'',qty:1,unit:'piece',price:0}}
+function fresh(previous={}, allocate=true){
+ const date=today();
+ return {id:allocate?++db.seq:0,date,business:previous.business||'',phone:previous.phone||'',logo:previous.logo||'',customer:'',customerPhone:'',project:'',expenses:0,profitType:'fixed',profit:0,discountType:'fixed',discount:0,vatMode:previous.vatMode||'yes',tax:previous.tax??18,validDays:'14',expiry:expiry(date,14),status:'draft',terms:'',paid:0,items:[emptyItem()]};
+}
+function validLogo(x){return typeof x==='string'&&x.length<7500000&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(x)}
+function textValue(x){return typeof x==='string'?x:''}
+function choice(x,values,fallback){return values.includes(x)?x:fallback}
+// Validate imports before replacing any data, and upgrade earlier quotes without losing their fields.
+function normalizeDB(x){
+ if(!x||!Number.isSafeInteger(x.seq)||x.seq<0||!Array.isArray(x.quotes)||x.quotes.length>10000)throw Error('Invalid database');
+ const seen=new Set();
+ const quotes=x.quotes.map(a=>{
+  if(!a||!Number.isSafeInteger(a.id)||a.id<=0||seen.has(a.id)||!validDate(a.date)||!Array.isArray(a.items)||a.items.length>1000)throw Error('Invalid quote');
+  seen.add(a.id);
+  const b={id:a.id,date:a.date,logo:validLogo(a.logo)?a.logo:'',items:a.items.map(i=>{
+   if(!i||typeof i.name!=='string')throw Error('Invalid item');
+   return {category:choice(i.category,cats,'other'),name:i.name,size:textValue(i.size),qty:n(i.qty),unit:choice(i.unit,units,'piece'),price:n(i.price)}
+  })};
+  for(const k of ['business','phone','customer','customerPhone','project','terms'])b[k]=textValue(a[k]);
+  for(const k of ['expenses','profit','discount','paid'])b[k]=n(a[k]);
+  b.tax=n(a.tax??18,100);
+  b.profitType=choice(a.profitType,['fixed','percent'],'fixed');
+  b.discountType=choice(a.discountType,['fixed','percent'],'fixed');
+  b.vatMode=choice(a.vatMode,['yes','no'],'yes');
+  b.validDays=choice(String(a.validDays),['7','14','30','custom'],'14');
+  b.expiry=validDate(a.expiry)&&a.expiry>=a.date?a.expiry:expiry(a.date,b.validDays==='custom'?14:b.validDays);
+  b.status=choice(a.status,statuses,'draft');
+  return b;
+ });
+ let restoredDraft=null;
+ if(x.draft){const d=normalizeDB({seq:1,quotes:[{...x.draft,id:1}]});restoredDraft={...d.quotes[0],id:0}}
+ return {draft:restoredDraft,editingDraft:!!x.editingDraft,seq:Math.max(x.seq,...quotes.map(a=>a.id)),active:seen.has(x.active)?x.active:null,quotes,lang:choice(x.lang,langs,'he'),page:choice(x.page,pages,'home')};
+}
+function totals(a){
+ // Round each material line and each monetary stage to cents.
+ const materials=round(a.items.reduce((s,i)=>s+round(n(i.qty)*n(i.price)),0));
+ const expenses=round(n(a.expenses)),cost=round(materials+expenses);
+ const profit=round(a.profitType==='percent'?cost*n(a.profit)/100:n(a.profit));
+ const base=round(cost+profit);
+ const discount=round(Math.min(base,a.discountType==='percent'?base*n(a.discount,100)/100:n(a.discount)));
+ const subtotal=round(base-discount), rate=a.vatMode==='yes'?n(a.tax,100):0;
+ const vat=round(subtotal*rate/100),total=round(subtotal+vat),paid=round(n(a.paid));
+ return {materials,expenses,cost,profit,base,discount,subtotal,rate,vat,total,paid,net:round(subtotal-cost),remaining:round(Math.max(0,total-paid)),over:round(Math.max(0,paid-total))};
+}
+function effective(a){
+ const z=totals(a);
+ if(z.total>0&&z.paid>=z.total)return 'settled';
+ const status=a.status==='settled'?'approved':a.status;
+ return ['draft','pending'].includes(status)&&a.expiry<today()?'expired':status;
+}
+function line(k,v,cls=''){return '<div class="line '+cls+'"><span>'+t(k)+'</span><strong dir="ltr">'+money(v)+'</strong></div>'}
+function options(arr,val){return arr.map(k=>'<option value="'+k+'" '+(k===val?'selected':'')+'>'+t(k)+'</option>').join('')}
+function stopVoice(){if(recognition){const r=recognition;recognition=null;try{r.abort()}catch(e){}}document.querySelectorAll('[data-listening]').forEach(b=>delete b.dataset.listening);if(currentNotice==='listening')notice('')}
+function translate(){
+ backupInfo();
+ $("resetSequence").hidden=!!db.quotes.length || !db.seq || storageBlocked;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==='en'?'ltr':'rtl';
+ $('lang').value=lang;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-aria]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.aria));e.title=t(e.dataset.aria)});
+ $('nav').innerHTML=pages.map(p=>'<button onclick="go(\''+p+'\')" class="'+(history[pos]===p?'active':'')+'" '+(history[pos]===p?'aria-current="page"':'')+'>'+t(p)+'</button>').join('');
+ $('status').innerHTML=options(statuses.filter(k=>k!=='settled'||effective(q)==='settled'),effective(q));
+ const filter=$('statusFilter').value||'all';$('statusFilter').innerHTML=options(['all',...statuses],filter);
+ $('back').textContent=(lang==='en'?'← ':'→ ')+t('back');
+ $('next').textContent=t('next')+(lang==='en'?' →':' ←');
+ $('back').disabled=pos===0;$('next').disabled=pos===history.length-1;
+ $('saveState').textContent=t(saveOK?(q===draft?'draftLocal':'saved'):'unsaved');$('emptyTitle').textContent=t(history[pos]);notice(currentNotice);
+ renderRows();render();
+}
+function load(){
+ fields.forEach(k=>{if(k!=='status')$(k).value=q[k]??''});
+ $('preview').hidden=!q.logo;
+ if(q.logo)$('preview').src=q.logo;else $('preview').removeAttribute('src');
+ $('logo').value='';
+}
+function show(){
+ stopVoice();if(currentNotice!=='storageError')notice('');
+ const page=history[pos], empty=!q.id && q!==draft && page!=='list';
+ pages.forEach(p=>$(p).hidden=p!==page||empty);
+ $('emptyEditor').hidden=!empty;
+ translate();window.scrollTo(0,0);
+}
+function go(p){
+ if(!pages.includes(p)||p===history[pos])return;
+ history=history.slice(0,pos+1);history.push(p);if(history.length>100)history.shift();pos=history.length-1;show();save();
+}
+function step(d){if(pos+d>=0&&pos+d<history.length){pos+=d;show();save()}}
+function newQuote(){
+ if(!draft)draft=fresh(q,false);q=draft;db.active=null;history=['home'];pos=0;load();show();save();
+}
+function commitDraft(){
+ if(q!==draft||!canExport())return false;
+ q.id=++db.seq;db.quotes.push(q);db.active=q.id;draft=null;render();save();return true;
+}
+function openQuote(id){
+ const a=db.quotes.find(x=>x.id===id);if(!a)return;
+ q=a;db.active=id;history=['list','home'];pos=1;load();show();save();
+}
+function resetSequence(){
+ if(db.quotes.length || !db.seq || storageBlocked)return;
+ if(!confirm(t('confirmResetSequence')))return;
+ db.seq=0;save();show();if(saveOK)notice('sequenceReset');
+}
+function deleteQuote(id){
+ if(!db.quotes.some(a=>a.id===id))return;
+ if(!confirm(t('confirmDelete')))return;
+ stopVoice();
+ const old=q;
+ db.quotes=db.quotes.filter(a=>a.id!==id);
+ if(old.id===id){
+  q=db.quotes.at(-1)||fresh(old,false);
+  db.active=q.id||null;
+  load();
+ }
+ // Keep the archive visible and preserve navigation even when empty.
+ if(history[pos]!=='list'){history=history.slice(0,pos+1);history.push('list');pos=history.length-1}
+ save();
+ show();
+}
+function renderRows(){
+ $('rows').innerHTML=q.items.map((a,i)=>{
+  const attr=k=>' data-i="'+i+'" data-k="'+k+'" ';
+  const td=(k,html)=>'<td data-label="'+t(k)+'">'+html+'</td>';
+  const inp=(key,label,value,type='text')=>'<input '+attr(key)+' aria-label="'+t(label)+'" type="'+type+'" value="'+esc(value)+'" '+(type==='number'?'min="0" max="'+MAX+'" step="any" inputmode="decimal"':'')+'>';
+  return '<tr>'+
+   td('category','<select '+attr('category')+' aria-label="'+t('category')+'">'+options(cats,a.category)+'</select>')+
+   td('materialName','<div class="voice">'+inp('name','materialName',a.name)+'<button class="secondary" onclick="voice(this.previousElementSibling,this)" aria-label="'+t('voiceLabel')+'" title="'+t('voiceLabel')+'">🎙</button></div>')+
+   td('size',inp('size','size',a.size||''))+
+   td('quantity',inp('qty','quantity',a.qty,'number'))+
+   td('unit','<select '+attr('unit')+' aria-label="'+t('unit')+'">'+options(units,a.unit)+'</select>')+
+   td('unitPrice',inp('price','unitPrice',a.price,'number'))+
+   td('lineCost','<strong id="rowTotal'+i+'" dir="ltr">'+money(round(n(a.qty)*n(a.price)))+'</strong>')+
+   td('delete','<button class="danger" onclick="removeRow('+i+')" aria-label="'+t('delete')+'">×</button>')+'</tr>';
+ }).join('');
+}
+function addRow(){stopVoice();q.items.push(emptyItem());renderRows();render();save();$('rows').querySelector('tr:last-child input[data-k="name"]')?.focus()}
+function removeRow(i){stopVoice();q.items.splice(i,1);renderRows();render();save()}
+function doc(type){
+ const a=q,z=totals(a),internal=type==='internal',invoice=type==='invoice';
+ const rows=a.items.filter(i=>i.name.trim()||n(i.price)).map(i=>'<tr><td>'+esc(t(i.category))+'</td><td>'+esc(i.name||t('blankName'))+'</td><td>'+esc(i.size)+'</td><td>'+n(i.qty)+' '+t(i.unit)+'</td>'+(internal?'<td dir="ltr">'+money(n(i.price))+'</td><td dir="ltr">'+money(round(n(i.qty)*n(i.price)))+'</td>':'')+'</tr>').join('');
+ let sums='';
+ if(internal)sums=line('materialCost',z.materials)+line('expenses',z.expenses)+line('cost',z.cost)+line('profit',z.profit)+line('netProfit',z.net,z.net<0?'negative':'');
+ if(z.discount)sums+=line('base',z.base)+line('discountAmount',z.discount);
+ sums+=line('subtotal',z.subtotal,internal?'total':'');
+ if(!internal)sums+=(a.vatMode==='yes'?'<div class="line"><span>'+t('vat')+' ('+z.rate+'%)</span><strong dir="ltr">'+money(z.vat)+'</strong></div>':'<p class="muted">'+t('noVatLabel')+'</p>')+line('total',z.total,'total');
+ if(invoice)sums+=line('paid',z.paid)+line('remaining',z.remaining,'total')+(z.over?line('overpayment',z.over):'');
+ return '<div class="doc-head"><div><h2>'+esc(a.business)+'</h2><p>'+esc(a.phone)+'</p><h3>'+t(type)+'</h3></div>'+ (validLogo(a.logo)?'<img src="'+esc(a.logo)+'" alt="Logo">':'')+'</div>'+
+ '<div class="meta"><span>'+t('number')+': '+(a.id||'—')+'</span><span>'+t('date')+': '+esc(a.date)+'</span><span>'+t('customer')+': '+esc(a.customer)+'</span>'+(a.customerPhone?'<span>'+t('customerPhone')+': '+esc(a.customerPhone)+'</span>':'')+'</div>'+
+ (a.project?'<p class="description"><strong>'+t('project')+':</strong> '+esc(a.project)+'</p>':'')+
+ (rows?'<div class="scroll"><table><thead><tr><th>'+t('category')+'</th><th>'+t('materialName')+'</th><th>'+t('size')+'</th><th>'+t('quantity')+'</th>'+(internal?'<th>'+t('unitPrice')+'</th><th>'+t('lineCost')+'</th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>':'')+
+ '<div class="amounts">'+sums+'</div>'+
+ (type==='quote'?'<p>'+t('expiry')+': '+esc(a.expiry)+'</p>'+(a.terms?'<p class="description"><strong>'+t('terms')+':</strong> '+esc(a.terms)+'</p>':''):'')+
+ (invoice?'<p class="warning">'+t('disclaimer')+'</p>':'');
+}
+function renderArchive(){
+ const f=$('statusFilter').value||'all',s=$('search').value.trim().toLowerCase();
+ const results=db.quotes.slice().reverse().filter(a=>(f==='all'||effective(a)===f)&&(!s||[a.id,a.customer,a.project].join(' ').toLowerCase().includes(s)));
+ $('archive').innerHTML=results.map(a=>'<tr><td>'+a.id+'</td><td>'+esc(a.date)+'</td><td>'+esc(a.customer||'—')+'</td><td dir="ltr">'+money(totals(a).total)+'</td><td><span class="status '+effective(a)+'">'+t(effective(a))+'</span></td><td><div class="actions"><button class="secondary" onclick="openQuote('+a.id+')">'+t('edit')+'</button><button class="danger" onclick="deleteQuote('+a.id+')">'+t('delete')+'</button></div></td></tr>').join('')||'<tr><td colspan="6">'+t(db.quotes.length?'noResults':'emptyArchive')+'</td></tr>';
+}
+function render(){
+ const z=totals(q);
+ $('commit').hidden=q!==draft||history[pos]==='list';
+ $('identity').textContent=!q.id?'':t('number')+' #'+q.id+' · '+q.date+' · '+t(effective(q));
+ $('summary').innerHTML=line('materialCost',z.materials)+line('expenses',z.expenses)+line('cost',z.cost)+line('profit',z.profit)+(z.discount?line('discountAmount',z.discount):'')+line('netProfit',z.net,z.net<0?'negative':'')+line('subtotal',z.subtotal,'total')+(z.net<0?'<p class="negative">'+t('loss')+'</p>':'');
+ q.items.forEach((i,j)=>{const e=$('rowTotal'+j);if(e)e.textContent=money(round(n(i.qty)*n(i.price)))});
+ $('quoteDoc').innerHTML=doc('quote');$('invoiceDoc').innerHTML=doc('invoice');
+ $('tax').disabled=q.vatMode!=='yes';$('expiry').disabled=q.validDays!=='custom';$('expiry').min=q.date;
+ $('discount').max=q.discountType==='percent'?100:MAX;
+ $('status').innerHTML=options(statuses.filter(k=>k!=='settled'||effective(q)==='settled'),effective(q));
+ $('status').disabled=effective(q)==='settled';
+ if(history[pos]==='list')renderArchive();
+}
+function update(e){
+ if(!q.id&&q!==draft)return;
+ const a=e.target;
+ if(fields.includes(a.id)){
+  if(a.id==='status'){q.status=a.value}
+  else if(a.type==='number'){
+   q[a.id]=n(a.value,a.id==='tax'||(a.id==='discount'&&q.discountType==='percent')?100:MAX);
+   if(e.type==='change')a.value=q[a.id];
+  }else q[a.id]=a.value;
+  if(a.id==='discountType'&&q.discountType==='percent'){q.discount=n(q.discount,100);$('discount').value=q.discount}
+  if(a.id==='validDays'&&a.value!=='custom'){q.expiry=expiry(q.date,a.value);$('expiry').value=q.expiry}
+  if(a.id==='expiry'&&(!validDate(a.value)||a.value<q.date)){
+   q.expiry=validDate(a.value)&&a.value>=q.date?a.value:expiry(q.date,14);
+   if(e.type==='change'){$('expiry').value=q.expiry;notice('invalidExpiry')}
+  }
+ }else if(a.dataset.i!==undefined){
+  const item=q.items[Number(a.dataset.i)],k=a.dataset.k;
+  if(!item||!['category','name','size','qty','unit','price'].includes(k))return;
+  item[k]=a.type==='number'?n(a.value):a.value;
+  if(e.type==='change'&&a.type==='number')a.value=item[k];
+ }else return;
+ render();save();
+}
+document.addEventListener('input',update);
+document.addEventListener('change',update);
+$('lang').addEventListener('change',e=>{stopVoice();lang=choice(e.target.value,langs,'he');translate();save()});
+$('search').addEventListener('input',renderArchive);
+$('statusFilter').addEventListener('change',renderArchive);
+function clearLogo(){q.logo='';$('preview').hidden=true;$('preview').removeAttribute('src');$('logo').value='';render();save()}
+$('logo').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>5*1024*1024||!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){notice('logoError');e.target.value='';return}
+ const target=q,u=URL.createObjectURL(f);
+ try{
+  const img=new Image();img.src=u;await img.decode();
+  const factor=Math.min(1,500/Math.max(img.width,img.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*factor));canvas.height=Math.max(1,Math.round(img.height*factor));
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  const data=canvas.toDataURL('image/webp',.85);
+  if(!validLogo(data))throw Error();
+  target.logo=data;
+  if(q===target){$('preview').src=data;$('preview').hidden=false;render()}save();
+ }catch(err){notice('logoError')}
+ finally{URL.revokeObjectURL(u);e.target.value=''}
+});
+function canExport(){
+ if(!q.business.trim()||!q.customer.trim()||(!q.project.trim()&&!q.items.some(i=>i.name.trim()))){notice('invalidQuote');return false}
+ if(q.items.some(i=>n(i.price)>0&&!i.name.trim())){notice('unnamedItem');return false}
+ return true;
+}
+function printDoc(type){
+ if(!['internal','quote','invoice'].includes(type))return;
+ if(q===draft){notice('draftLocal');return}
+ if(!q.id)return;
+ if(type!=='internal'&&!canExport())return;
+ $('print').innerHTML='<article class="doc">'+doc(type)+'</article>';
+ const original=document.title;document.title='QuoteAI-'+type+'-'+q.id;
+ try{window.print()}finally{document.title=original}
+}
+function whatsapp(){
+ if(q===draft){notice('draftLocal');return}
+ if(!canExport())return;
+ let p=String(q.customerPhone||'').trim().replace(/\D/g,'');
+ if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p='972'+p.slice(1);
+ if(!/^[1-9]\d{7,14}$/.test(p)){notice('phoneError');return}
+ const z=totals(q);
+ const items=q.items.filter(i=>i.name.trim()).map(i=>'• '+i.name+(i.size?' ('+i.size+')':'')+' – '+n(i.qty)+' '+t(i.unit));
+ const msg=[q.business,t('quote')+' #'+q.id,t('customer')+': '+q.customer,q.project,...items,
+  ...(z.discount?[t('base')+': '+money(z.base),t('discountAmount')+': '+money(z.discount)]:[]),
+  t('subtotal')+': '+money(z.subtotal),q.vatMode==='yes'?t('vat')+' ('+z.rate+'%): '+money(z.vat):t('noVatLabel'),
+  t('total')+': '+money(z.total),t('expiry')+': '+q.expiry,q.terms].filter(Boolean).join('\n');
+ window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
+}
+function voice(input,button){
+ if(recognition){stopVoice();return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){notice('voiceError');return}
+ const target=q;
+ try{
+  const r=new SR();recognition=r;
+  r.lang={he:'he-IL',ar:'ar-IL',en:'en-US'}[lang];r.interimResults=false;
+  r.onstart=()=>{if(recognition!==r)return;button.dataset.listening='true';notice('listening')};
+  r.onresult=e=>{if(recognition!==r||q!==target||!input.isConnected)return;input.value=(input.value?input.value+' ':'')+e.results[0][0].transcript;input.dispatchEvent(new Event('input',{bubbles:true}))};
+  r.onerror=()=>{if(recognition===r)notice('voiceError')};
+  r.onend=()=>{delete button.dataset.listening;if(recognition===r){recognition=null;if(currentNotice==='listening')notice('')}};
+  r.start();
+ }catch(e){recognition=null;notice('voiceError')}
+}
+function parseMaterials(text){return text.split(/[,;\n]+|\s+(?:and|וגם|ثم)\s+/i).map(v=>v.trim()).filter(Boolean).map(name=>({...emptyItem(),name}));}
+function batchVoice(button){
+ if(recognition){try{recognition.stop()}catch(e){stopVoice()}return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){notice('voiceError');return}
+ const target=q,r=new SR();recognition=r;r.lang={he:'he-IL',ar:'ar-IL',en:'en-US'}[lang];r.continuous=true;r.interimResults=false;
+ r.onstart=()=>{button.dataset.listening='true';notice('listening')};
+ r.onresult=e=>{if(recognition!==r||q!==target)return;for(let j=e.resultIndex;j<e.results.length;j++){if(!e.results[j].isFinal)continue;const items=parseMaterials(e.results[j][0].transcript);if(!items.length)continue;if(q.items.length===1&&!q.items[0].name&&!q.items[0].price)q.items=[];q.items.push(...items.slice(0,Math.max(0,1000-q.items.length)));}renderRows();render();save()};
+ r.onerror=()=>notice('voiceError');r.onend=()=>{delete button.dataset.listening;if(recognition===r){recognition=null;if(currentNotice==='listening')notice('')}};try{r.start()}catch(e){stopVoice();notice('voiceError')}
+}
+async function supplierPDF(){
+ try{
+ if(!window.PDFLib){await new Promise((ok,no)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';script.onload=ok;script.onerror=no;document.head.append(script)})}
+ const {PDFDocument,rgb}=window.PDFLib, pdf=await PDFDocument.create(), form=pdf.getForm();const a=JSON.parse(JSON.stringify(q));const labels=lang==='he'?['בקשת הצעת מחיר מספק','סוג עבודה / חומר / מידות / כמות / יחידה','מחיר ליחידה','סך הכול','שם ספק','עלות חומרים לפני הנחה','הנחה (סכום או אחוז)','לאחר הנחה / ללא מע״מ','שיעור מע״מ','סכום מע״מ','כולל מע״מ','תוקף הצעה','זמן אספקה','הערות']:lang==='ar'?['طلب عرض سعر','العمل / المادة / المقاس / الكمية / الوحدة','سعر الوحدة','المجموع','المورد','قبل الخصم','الخصم (قيمة أو نسبة)','بعد الخصم دون ضريبة','نسبة الضريبة','قيمة الضريبة','شامل الضريبة','صلاحية العرض','مدة التوريد','ملاحظات']:['Supplier quotation request','Work / material / size / quantity / unit','Unit price','Total','Supplier','Materials before discount','Discount (amount or %)','After discount / before VAT','VAT rate','VAT amount','Including VAT','Validity','Delivery time','Notes'];
+ let page,y,idx=0;async function label(str,x,yy,w=510){const c=document.createElement('canvas');c.width=w*2;c.height=44;const ctx=c.getContext('2d');ctx.scale(2,2);ctx.font='12px Arial';ctx.direction=lang==='en'?'ltr':'rtl';ctx.textAlign=lang==='en'?'left':'right';ctx.fillText(String(str),lang==='en'?0:w,15,w);const im=await pdf.embedPng(c.toDataURL());page.drawImage(im,{x,y:yy,width:w,height:22})}
+ function field(x,yy,w){const f=form.createTextField('field_'+(++idx));f.addToPage(page,{x,y:yy,width:w,height:22,borderWidth:1,borderColor:rgb(.6,.6,.6)});f.setFontSize(10)}
+ async function next(){page=pdf.addPage([595,842]);y=790;await label(labels[0],40,y);y-=30;await label(a.business+' | '+a.phone+' | '+today(),40,y);y-=30;if(validLogo(a.logo)){const im=new Image();im.src=a.logo;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);const logo=await pdf.embedPng(c.toDataURL());const scale=Math.min(80/logo.width,50/logo.height);page.drawImage(logo,{x:40,y:y-50,width:logo.width*scale,height:logo.height*scale});y-=60;}await label(labels[1],40,y,310);await label(labels[2],355,y,95);await label(labels[3],455,y,95);y-=30;}
+ await next();for(const i of a.items.filter(i=>i.name.trim())){if(y<85)await next();await label([t(i.category),i.name,i.size,i.qty,t(i.unit)].join(' / '),40,y,310);field(355,y,95);field(455,y,95);y-=30;}
+ for(const l of labels.slice(4)){if(y<85)await next();await label(l,40,y,300);field(345,y,205);y-=30;}const bytes=await pdf.save();const u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const link=document.createElement('a');link.href=u;link.download='QuoteAI-supplier-'+(a.id||'draft')+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
+ }catch(e){notice('pdfFail')}
+}
+function backupInfo(){let stamp='';try{stamp=localStorage.getItem(KEY+'-backup')||'—'}catch(e){} $('backupInfo').textContent=t('backupWhere')+stamp;}
+function backup(){
+ const u=URL.createObjectURL(new Blob([JSON.stringify({...db,draft,editingDraft:q===draft,lang,page:history[pos]},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=u;a.download='QuoteAI-backup-'+today()+'.json';a.click();try{localStorage.setItem(KEY+'-backup',new Date().toLocaleString())}catch(e){} backupInfo();setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+$('restore').addEventListener('change',async e=>{
+ try{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>50*1024*1024)throw Error();
+  const a=normalizeDB(JSON.parse(await f.text()));
+  if(!confirm(t('confirmRestore')))return;
+  stopVoice();storageBlocked=false;db=a;draft=a.draft;lang=a.lang;q=(a.editingDraft&&draft)||db.quotes.find(x=>x.id===db.active)||db.quotes[0];
+  if(!q)q=fresh({},false);
+  db.active=q.id||null;history=[q.id||q===draft?'home':'list'];pos=0;load();show();notice('restoreOK');save();
+ }catch(err){notice('badBackup')}
+ finally{e.target.value=''}
+});
+window.addEventListener('beforeunload',e=>{if(!saveOK){e.preventDefault();e.returnValue=''}});
+try{
+ const raw=localStorage.getItem(KEY);
+ if(raw){db=normalizeDB(JSON.parse(raw));draft=db.draft;lang=db.lang;history=[db.page]}
+ else{lang=choice(localStorage.getItem('quoteai-language'),langs,'he')}
+}catch(e){storageBlocked=true;notice('storageError');saveOK=false}
+q=(db.editingDraft&&draft)||db.quotes.find(a=>a.id===db.active)||db.quotes[0];
+if(!q){q=fresh({},false);pos=0}
+db.active=q.id||null;load();show();save();
+</script>
+</body>
+</html>
